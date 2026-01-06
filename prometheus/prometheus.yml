@@ -1,0 +1,58 @@
+# Prometheus Configuration
+# Scrapes metrics from all monitoring targets
+
+global:
+  scrape_interval: 15s # Default scrape interval
+  evaluation_interval: 15s # Evaluate rules every 15s
+  external_labels:
+    monitor: 'vps-monitoring'
+    environment: 'production'
+
+# Load alert rules
+rule_files:
+  - 'alerts.yml'
+
+# Scrape configurations
+scrape_configs:
+  # Prometheus itself
+  - job_name: 'prometheus'
+    static_configs:
+      - targets: ['localhost:9090']
+        labels:
+          service: 'prometheus'
+
+  # Node Exporter - System metrics
+  - job_name: 'node-exporter'
+    static_configs:
+      - targets: ['node-exporter:9100']
+        labels:
+          service: 'node-exporter'
+          instance: 'vps-host'
+
+  # cAdvisor - Container metrics
+  - job_name: 'cadvisor'
+    static_configs:
+      - targets: ['cadvisor:8080']
+        labels:
+          service: 'cadvisor'
+
+  # Exchange Rate Service - FastAPI metrics
+  # Uncomment and update the target once your service exposes /metrics endpoint
+  - job_name: 'exchange-rate-service'
+    scrape_interval: 10s # Scrape more frequently for application metrics
+    static_configs:
+      - targets: ['host.docker.internal:8081']
+        labels:
+          service: 'exchange-rate-service'
+          app: 'fastapi'
+    # Use this if running in the same Docker network:
+    # - targets: ['exchange-rate-service:8081']
+
+  # Add more services here as needed
+  # Example template:
+  # - job_name: 'my-service'
+  #   static_configs:
+  #     - targets: ['host.docker.internal:PORT']
+  #       labels:
+  #         service: 'my-service'
+  #         app: 'service-type'

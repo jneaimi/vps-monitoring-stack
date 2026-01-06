@@ -1,0 +1,27 @@
+# Grafana Dashboard Provisioning
+# Configure dashboard providers
+
+apiVersion: 1
+
+providers:
+  # Dashboard provider for JSON files
+  - name: 'default'
+    orgId: 1
+    folder: ''
+    type: file
+    disableDeletion: false
+    editable: true
+    updateIntervalSeconds: 10
+    allowUiUpdates: true
+    options:
+      path: /etc/grafana/provisioning/dashboards
+
+  # Custom dashboards folder
+  - name: 'custom'
+    orgId: 1
+    folder: 'Custom Dashboards'
+    type: file
+    disableDeletion: false
+    editable: true
+    options:
+      path: /etc/grafana/provisioning/dashboards/custom
